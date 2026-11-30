@@ -1,35 +1,62 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import ProductCard from '../../components/ProductCard';
 import { categories } from '../../data/categories';
+import { products, type Product } from '../../data/products';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const category = categories.find((item) => item.id === id);
+  const categoryProducts = products.filter(
+    (product) => product.categoryId === id,
+  );
+
+  const handleAdd = (product: Product) => {
+    Alert.alert(product.name, 'Cart is coming soon.');
+  };
 
   return (
     <>
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
         {category ? (
-          <View style={styles.page}>
-            <View style={styles.categoryHero}>
-              <View style={styles.heroOrb} />
-              <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
-              <Text style={styles.categoryTitle}>{category.name}</Text>
-              <Text style={styles.categoryDescription}>
-                A little more of what makes campus days better.
-              </Text>
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.page}>
+              <View style={styles.categoryHero}>
+                <View style={styles.heroOrb} />
+                <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
+                <Text style={styles.categoryTitle}>{category.name}</Text>
+                <Text style={styles.categoryDescription}>
+                  A little more of what makes campus days better.
+                </Text>
+              </View>
+              <View style={styles.productsHeading}>
+                <View>
+                  <Text style={styles.productsEyebrow}>YOUR CAMPUS SHELF</Text>
+                  <Text style={styles.productsTitle}>Everyday essentials</Text>
+                </View>
+                <View style={styles.productCount}>
+                  <Text style={styles.productCountText}>
+                    {categoryProducts.length} ITEMS
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.productGrid}>
+                {categoryProducts.map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    onAdd={handleAdd}
+                    product={product}
+                  />
+                ))}
+              </View>
             </View>
-            <View style={styles.placeholder}>
-              <Text style={styles.placeholderMark}>✳</Text>
-              <Text style={styles.placeholderTitle}>Products coming next</Text>
-              <Text style={styles.placeholderDescription}>
-                We’re getting the {category.name.toLowerCase()} picks ready.
-              </Text>
-            </View>
-          </View>
+          </ScrollView>
         ) : (
           <View style={styles.notFound}>
             <View style={styles.notFoundMark}>
@@ -52,13 +79,16 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F3EA',
   },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 22,
+    paddingTop: 24,
+    paddingBottom: 32,
+  },
   page: {
-    flex: 1,
     width: '100%',
     maxWidth: 520,
     alignSelf: 'center',
-    paddingHorizontal: 22,
-    paddingTop: 24,
   },
   categoryHero: {
     minHeight: 230,
@@ -98,33 +128,43 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginTop: 8,
   },
-  placeholder: {
+  productsHeading: {
+    flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 18,
-    paddingVertical: 28,
-    paddingHorizontal: 20,
-    borderWidth: 1,
-    borderColor: '#E3E4D9',
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+    justifyContent: 'space-between',
+    marginTop: 28,
+    marginBottom: 15,
   },
-  placeholderMark: {
-    color: '#174B39',
-    fontSize: 24,
-    lineHeight: 30,
-  },
-  placeholderTitle: {
-    color: '#192D25',
-    fontSize: 17,
-    fontWeight: '800',
-    marginTop: 8,
-  },
-  placeholderDescription: {
+  productsEyebrow: {
     color: '#69756D',
-    fontSize: 13,
-    lineHeight: 19,
-    textAlign: 'center',
-    marginTop: 5,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.2,
+  },
+  productsTitle: {
+    color: '#192D25',
+    fontSize: 21,
+    lineHeight: 27,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginTop: 4,
+  },
+  productCount: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 14,
+    backgroundColor: '#E9EEE2',
+  },
+  productCountText: {
+    color: '#174B39',
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  productGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   notFound: {
     flex: 1,
