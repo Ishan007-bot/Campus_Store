@@ -14,6 +14,10 @@ A2 adds a controlled search field with a conditional clear button and trimmed-qu
 
 Category data and the reusable card are under `src/data` and `src/components`; the Expo Router home route is under `src/app`.
 
+## Milestone 3 — Category navigation
+
+A3 adds a root Stack with Home and Explore tabs and one dynamic `category/[id]` route. Selecting a category opens its ID-driven detail screen, with a “Products coming next” placeholder. Unknown IDs show a separate “Category not found” state. The browser back button returns to the screen that opened the category.
+
 ## Run the app
 
 ```bash

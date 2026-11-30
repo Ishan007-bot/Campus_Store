@@ -1,5 +1,4 @@
 import {
-  Alert,
   Pressable,
   ScrollView,
   StatusBar,
@@ -8,11 +7,12 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import CategoryCard from '../components/CategoryCard';
-import { categories } from '../data/categories';
+import CategoryCard from '../../components/CategoryCard';
+import { categories } from '../../data/categories';
 
 const colors = {
   background: '#F5F3EA',
@@ -26,6 +26,7 @@ const colors = {
 };
 
 export default function HomeScreen() {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
@@ -133,7 +134,10 @@ export default function HomeScreen() {
                   category={category}
                   key={category.id}
                   onPress={() =>
-                    Alert.alert(category.name, 'More details are coming soon.')
+                    router.push({
+                      pathname: '/category/[id]',
+                      params: { id: category.id },
+                    })
                   }
                 />
               ))}
