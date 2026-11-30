@@ -22,6 +22,60 @@ A3 adds a root Stack with Home and Explore tabs and one dynamic `category/[id]` 
 
 A4 adds ten typed campus products across the five categories. Category detail screens filter the local product list by category ID and render reusable product cards with images, quantity, rupee prices, and a product-specific “Cart is coming soon” alert. ADD remains a placeholder; there is no cart state.
 
+## Milestone 5 — Complete browsing experience
+
+A5 renders each category’s filtered products with a two-column `FlatList`, stable product keys, a category/product-count header, and a valid-category empty state. Invalid category IDs retain their separate “Category not found” screen. Product ADD buttons remain placeholder alerts only.
+
+## Navigation flow
+
+1. Open **Home** or **Explore** from the tab bar.
+2. Select a category card to push `/category/[id]` on the root Stack.
+3. Use the Stack back button to return to the tab screen that opened the category.
+4. An unknown ID shows “Category not found”; a valid category with no products shows its own empty-catalog message.
+
+## Project structure
+
+```text
+src/
+  app/
+    +html.tsx
+    _layout.tsx
+    (tabs)/
+      _layout.tsx
+      index.tsx
+      explore.tsx
+    category/
+      [id].tsx
+  components/
+    CategoryCard.tsx
+    ProductCard.tsx
+  data/
+    categories.ts
+    products.ts
+screenshots/
+  home.png
+  category-products.png
+```
+
+## TypeScript models
+
+- `Category`: `id: string`, `name: string`, `image: string`
+- `Product`: `id: string`, `categoryId: string`, `name: string`, `price: number`, `quantity: string`, `image: string`
+
+## Verification scenarios
+
+- Enter a search query, verify the trimmed “Searching for” preview and conditional clear button, then clear it. Search remains a preview and does not filter categories.
+- Open each category from Home and Explore; verify its title and products match its ID, then go back. Verify `/category/999` shows “Category not found.”
+- Verify the catalog has at least eight products, two per category, with no unknown category IDs. Check that the product grid shows two cards per row and that ADD displays the selected product’s name with “Cart is coming soon.”
+- Temporarily use an empty product list for a valid category and verify “No products here yet” appears instead of the invalid-category message; restore the category filter afterward.
+- Run `npx tsc --noEmit` and `npx expo export --platform web`.
+
+## Screenshots
+
+![CampusStore home with category browsing](./screenshots/home.png)
+
+![Category detail with two-column product cards](./screenshots/category-products.png)
+
 ## Run the app
 
 ```bash
@@ -29,4 +83,4 @@ npm install
 npx expo start
 ```
 
-Use the Expo CLI to open the app on a device, emulator, or supported web browser.
+Use the Expo CLI to open the app on a device, emulator, or supported web browser. For a static web export, run `npx expo export --platform web`.

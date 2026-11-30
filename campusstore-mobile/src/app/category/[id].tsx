@@ -1,5 +1,5 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import ProductCard from '../../components/ProductCard';
@@ -22,41 +22,44 @@ export default function CategoryScreen() {
       <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
         {category ? (
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.page}>
-              <View style={styles.categoryHero}>
-                <View style={styles.heroOrb} />
-                <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
-                <Text style={styles.categoryTitle}>{category.name}</Text>
-                <Text style={styles.categoryDescription}>
-                  A little more of what makes campus days better.
-                </Text>
-              </View>
-              <View style={styles.productsHeading}>
-                <View>
-                  <Text style={styles.productsEyebrow}>YOUR CAMPUS SHELF</Text>
-                  <Text style={styles.productsTitle}>Everyday essentials</Text>
-                </View>
-                <View style={styles.productCount}>
-                  <Text style={styles.productCountText}>
-                    {categoryProducts.length} ITEMS
+          <FlatList
+            columnWrapperStyle={styles.productRow}
+            contentContainerStyle={styles.productListContent}
+            data={categoryProducts}
+            keyExtractor={(item) => item.id}
+            ListEmptyComponent={EmptyProducts}
+            ListHeaderComponent={
+              <View style={styles.listHeader}>
+                <View style={styles.categoryHero}>
+                  <View style={styles.heroOrb} />
+                  <Text style={styles.eyebrow}>CAMPUS CATEGORY</Text>
+                  <Text style={styles.categoryTitle}>{category.name}</Text>
+                  <Text style={styles.categoryDescription}>
+                    A little more of what makes campus days better.
                   </Text>
                 </View>
+                <View style={styles.productsHeading}>
+                  <View>
+                    <Text style={styles.productsEyebrow}>YOUR CAMPUS SHELF</Text>
+                    <Text style={styles.productsTitle}>
+                      Everyday essentials
+                    </Text>
+                  </View>
+                  <View style={styles.productCount}>
+                    <Text style={styles.productCountText}>
+                      {categoryProducts.length} ITEMS
+                    </Text>
+                  </View>
+                </View>
               </View>
-              <View style={styles.productGrid}>
-                {categoryProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    onAdd={handleAdd}
-                    product={product}
-                  />
-                ))}
-              </View>
-            </View>
-          </ScrollView>
+            }
+            numColumns={2}
+            renderItem={({ item }) => (
+              <ProductCard onAdd={handleAdd} product={item} />
+            )}
+            showsVerticalScrollIndicator={false}
+            style={styles.productList}
+          />
         ) : (
           <View style={styles.notFound}>
             <View style={styles.notFoundMark}>
@@ -79,16 +82,62 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#F5F3EA',
   },
-  scrollContent: {
+  productList: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 564,
+    alignSelf: 'center',
+  },
+  productListContent: {
     flexGrow: 1,
     paddingHorizontal: 22,
     paddingTop: 24,
     paddingBottom: 32,
   },
-  page: {
+  listHeader: {
     width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
+    marginBottom: 14,
+  },
+  productRow: {
+    justifyContent: 'space-between',
+  },
+  emptyState: {
+    alignItems: 'center',
+    marginTop: 16,
+    paddingVertical: 28,
+    paddingHorizontal: 20,
+    borderWidth: 1,
+    borderColor: '#E3E4D9',
+    borderRadius: 22,
+    backgroundColor: '#FFFFFF',
+  },
+  emptyMark: {
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    backgroundColor: '#E9EEE2',
+  },
+  emptyMarkText: {
+    color: '#174B39',
+    fontSize: 20,
+    lineHeight: 26,
+  },
+  emptyTitle: {
+    color: '#192D25',
+    fontSize: 17,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginTop: 12,
+  },
+  emptyDescription: {
+    maxWidth: 300,
+    color: '#69756D',
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+    marginTop: 6,
   },
   categoryHero: {
     minHeight: 230,
@@ -161,11 +210,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.7,
   },
-  productGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-  },
   notFound: {
     flex: 1,
     alignItems: 'center',
@@ -201,3 +245,18 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 });
+
+function EmptyProducts() {
+  return (
+    <View style={styles.emptyState}>
+      <View style={styles.emptyMark}>
+        <Text style={styles.emptyMarkText}>✳</Text>
+      </View>
+      <Text style={styles.emptyTitle}>No products here yet</Text>
+      <Text style={styles.emptyDescription}>
+        This category is available, but its campus picks haven’t arrived yet.
+        Check back soon.
+      </Text>
+    </View>
+  );
+}
