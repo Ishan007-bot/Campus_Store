@@ -10,7 +10,7 @@ The visual direction pairs a warm paper-like background with forest green and ci
 
 ## Milestone 2 — Interactive home and categories
 
-A2 adds a controlled search field with a conditional clear button and trimmed-query preview. The preview does not filter categories. Five typed, campus-themed categories are rendered from local data through reusable `CategoryCard` components; tapping a card displays its category name in an alert. Category images have a built-in fallback for unavailable image URLs.
+A2 adds a controlled search field with a conditional clear button, trimmed-query preview, and live suggestions from local category and product data. Selecting a suggestion opens its category; unmatched queries show helpful feedback. Five typed, campus-themed categories are rendered from local data through reusable `CategoryCard` components; tapping a card displays its category name in an alert. Category images have a built-in fallback for unavailable image URLs.
 
 Category data and the reusable card are under `src/data` and `src/components`; the Expo Router home route is under `src/app`.
 
@@ -64,7 +64,7 @@ screenshots/
 
 ## Verification scenarios
 
-- Enter a search query, verify the trimmed “Searching for” preview and conditional clear button, then clear it. Search remains a preview and does not filter categories.
+- Enter a category or product query, verify matching suggestions, select one to open its category, and verify unmatched queries show feedback. Check the trimmed “Searching for” preview and conditional clear button, then clear the query.
 - Open each category from Home and Explore; verify its title and products match its ID, then go back. Verify `/category/999` shows “Category not found.”
 - Verify the catalog has at least eight products, two per category, with no unknown category IDs. Check that the product grid shows two cards per row and that ADD displays the selected product’s name with “Cart is coming soon.”
 - Temporarily use an empty product list for a valid category and verify “No products here yet” appears instead of the invalid-category message; restore the category filter afterward.

@@ -1,4 +1,5 @@
 import {
+  Keyboard,
   Pressable,
   ScrollView,
   StatusBar,
@@ -13,6 +14,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import CategoryCard from '../../components/CategoryCard';
 import { categories } from '../../data/categories';
+import { products } from '../../data/products';
+
+type SearchResult = {
+  id: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  type: 'Category' | 'Product';
+};
 
 const colors = {
   background: '#F5F3EA',
@@ -28,6 +38,60 @@ const colors = {
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const normalizedSearchQuery = searchQuery.trim().toLowerCase();
+  const searchTerms =
+    normalizedSearchQuery.length === 0
+      ? []
+      : normalizedSearchQuery.length > 3 &&
+          normalizedSearchQuery.endsWith('s')
+        ? [normalizedSearchQuery, normalizedSearchQuery.slice(0, -1)]
+        : [normalizedSearchQuery];
+  const matchesSearch = (value: string) =>
+    searchTerms.some((term) => value.toLowerCase().includes(term));
+  const categoryResults: SearchResult[] = categories
+    .filter((category) => matchesSearch(category.name))
+    .map((category) => ({
+      id: `category-${category.id}`,
+      name: category.name,
+      categoryId: category.id,
+      categoryName: category.name,
+      type: 'Category',
+    }));
+  const productResults: SearchResult[] = products.flatMap((product) => {
+    const category = categories.find(
+      (item) => item.id === product.categoryId,
+    );
+    if (
+      !category ||
+      !(
+        matchesSearch(product.name) ||
+        matchesSearch(product.quantity) ||
+        matchesSearch(category.name)
+      )
+    ) {
+      return [];
+    }
+
+    return [
+      {
+        id: `product-${product.id}`,
+        name: product.name,
+        categoryId: product.categoryId,
+        categoryName: category.name,
+        type: 'Product' as const,
+      },
+    ];
+  });
+  const searchResults = [...categoryResults, ...productResults].slice(0, 6);
+
+  const openCategory = (categoryId: string) => {
+    Keyboard.dismiss();
+    setSearchQuery('');
+    router.push({
+      pathname: '/category/[id]',
+      params: { id: categoryId },
+    });
+  };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom']}>
@@ -86,7 +150,7 @@ export default function HomeScreen() {
               </Text>
               <TextInput
                 accessibilityLabel="Search campus essentials"
-                accessibilityHint="Enter a campus item to see a search preview"
+                accessibilityHint="Enter a category or product to see matching options"
                 onChangeText={setSearchQuery}
                 placeholder="Search notebooks, snacks..."
                 placeholderTextColor="#879189"
@@ -118,6 +182,49 @@ export default function HomeScreen() {
                 </Text>
               </View>
             )}
+            {normalizedSearchQuery.length > 0 && (
+              <View
+                accessibilityLiveRegion="polite"
+                style={styles.searchResults}
+              >
+                <Text style={styles.searchResultsHeading}>
+                  {searchResults.length > 0
+                    ? 'MATCHING OPTIONS'
+                    : 'NO MATCHES FOUND'}
+                </Text>
+                {searchResults.length > 0 ? (
+                  searchResults.map((result) => (
+                    <Pressable
+                      accessibilityLabel={`Open ${result.name} in ${result.categoryName}`}
+                      accessibilityRole="button"
+                      key={result.id}
+                      onPress={() => openCategory(result.categoryId)}
+                      style={({ pressed }) => [
+                        styles.searchResultRow,
+                        pressed && styles.searchResultPressed,
+                      ]}
+                    >
+                      <View style={styles.searchResultCopy}>
+                        <Text style={styles.searchResultName}>
+                          {result.name}
+                        </Text>
+                        <Text style={styles.searchResultCategory}>
+                          {result.type === 'Product'
+                            ? result.categoryName
+                            : 'Browse category'}
+                        </Text>
+                      </View>
+                      <Text style={styles.searchResultArrow}>↗</Text>
+                    </Pressable>
+                  ))
+                ) : (
+                  <Text style={styles.noSearchResults}>
+                    No campus essentials match “{searchQuery.trim()}”. Try a
+                    category or product name.
+                  </Text>
+                )}
+              </View>
+            )}
           </View>
 
           <View style={styles.categorySection}>
@@ -133,12 +240,7 @@ export default function HomeScreen() {
                 <CategoryCard
                   category={category}
                   key={category.id}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/category/[id]',
-                      params: { id: category.id },
-                    })
-                  }
+                  onPress={() => openCategory(category.id)}
                 />
               ))}
             </View>
@@ -392,6 +494,62 @@ const styles = StyleSheet.create({
   searchPreviewQuery: {
     color: colors.ink,
     fontWeight: '800',
+  },
+  searchResults: {
+    marginTop: 8,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 16,
+    backgroundColor: colors.white,
+  },
+  searchResultsHeading: {
+    color: colors.muted,
+    fontSize: 9,
+    fontWeight: '800',
+    letterSpacing: 1.1,
+    paddingHorizontal: 14,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
+  searchResultRow: {
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 14,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  searchResultPressed: {
+    backgroundColor: '#F3F6EE',
+  },
+  searchResultCopy: {
+    flex: 1,
+    paddingVertical: 8,
+  },
+  searchResultName: {
+    color: colors.ink,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  searchResultCategory: {
+    color: colors.muted,
+    fontSize: 10,
+    marginTop: 3,
+  },
+  searchResultArrow: {
+    color: colors.forest,
+    fontSize: 17,
+    fontWeight: '700',
+    marginLeft: 12,
+  },
+  noSearchResults: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    paddingHorizontal: 14,
+    paddingBottom: 13,
   },
   categorySection: {
     marginTop: 29,
