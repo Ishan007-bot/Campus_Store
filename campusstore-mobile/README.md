@@ -241,80 +241,100 @@ Database IDs are numbers and `price` is `numeric`; screens convert them to these
 
 ### Assignment 1
 
-![Home header and hero](./screenshots/assignment-1/01-home-header-and-hero.png)
-![Search and Shop by category](./screenshots/assignment-1/02-search-and-shop-by-category.png)
+<p>
+  <img src="./screenshots/assignment-1/01-home-header-and-hero.png" alt="Home header and hero" width="180">
+  <img src="./screenshots/assignment-1/02-search-and-shop-by-category.png" alt="Search and Shop by category" width="180">
+</p>
 
 ### Assignment 2
 
-![Controlled search preview and clear](./screenshots/assignment-2/01-controlled-search-preview-and-clear.png)
-![Data-driven category grid](./screenshots/assignment-2/02-data-driven-category-grid.png)
+<p>
+  <img src="./screenshots/assignment-2/01-controlled-search-preview-and-clear.png" alt="Controlled search preview and clear" width="180">
+  <img src="./screenshots/assignment-2/02-data-driven-category-grid.png" alt="Data-driven category grid" width="180">
+</p>
 
 ### Assignment 3
 
-![Dynamic category detail](./screenshots/assignment-3/01-dynamic-category-detail.png)
-![Invalid category not found](./screenshots/assignment-3/02-invalid-category-not-found.png)
+<p>
+  <img src="./screenshots/assignment-3/01-dynamic-category-detail.png" alt="Dynamic category detail" width="180">
+  <img src="./screenshots/assignment-3/02-invalid-category-not-found.png" alt="Invalid category not found" width="180">
+</p>
 
 ### Assignment 4
 
-![Snack Break filtered products](./screenshots/assignment-4/01-snack-break-filtered-products.png)
-![Bottle Bar filtered products](./screenshots/assignment-4/02-bottle-bar-filtered-products.png)
+<p>
+  <img src="./screenshots/assignment-4/01-snack-break-filtered-products.png" alt="Snack Break filtered products" width="180">
+  <img src="./screenshots/assignment-4/02-bottle-bar-filtered-products.png" alt="Bottle Bar filtered products" width="180">
+</p>
 
 ### Assignment 5
 
-![FlatList two-column grid](./screenshots/assignment-5/01-flatlist-two-column-grid.png)
-![Valid empty category](./screenshots/assignment-5/02-valid-empty-category.png)
-![Invalid category ID](./screenshots/assignment-5/03-invalid-category-id.png)
-![Home search after refactor](./screenshots/assignment-5/04-home-search-regression.png)
+<p>
+  <img src="./screenshots/assignment-5/01-flatlist-two-column-grid.png" alt="FlatList two-column grid" width="180">
+  <img src="./screenshots/assignment-5/02-valid-empty-category.png" alt="Valid empty category" width="180">
+  <img src="./screenshots/assignment-5/03-invalid-category-id.png" alt="Invalid category ID" width="180">
+  <img src="./screenshots/assignment-5/04-home-search-regression.png" alt="Home search after refactor" width="180">
+</p>
 
 ### Assignment 6
 
-![Products table definition](./screenshots/assignment-6/01-products-table-definition.png)
-![Negative price rejected](./screenshots/assignment-6/02-negative-price-rejected.png)
-![Unknown category rejected](./screenshots/assignment-6/03-unknown-category-rejected.png)
-![Deleting a referenced category blocked](./screenshots/assignment-6/04-delete-referenced-category-blocked.png)
-![Missing image rejected](./screenshots/assignment-6/05-missing-image-rejected.png)
-![Duplicate category name rejected](./screenshots/assignment-6/06-duplicate-name-rejected.png)
-![RLS enabled on both tables](./screenshots/assignment-6/07-rls-enabled.png)
+<p>
+  <img src="./screenshots/assignment-6/01-products-table-definition.png" alt="Products table definition" width="380">
+  <img src="./screenshots/assignment-6/02-negative-price-rejected.png" alt="Negative price rejected" width="380">
+  <img src="./screenshots/assignment-6/03-unknown-category-rejected.png" alt="Unknown category rejected" width="380">
+  <img src="./screenshots/assignment-6/04-delete-referenced-category-blocked.png" alt="Deleting a referenced category blocked" width="380">
+  <img src="./screenshots/assignment-6/05-missing-image-rejected.png" alt="Missing image rejected" width="380">
+  <img src="./screenshots/assignment-6/06-duplicate-name-rejected.png" alt="Duplicate category name rejected" width="380">
+  <img src="./screenshots/assignment-6/07-rls-enabled.png" alt="RLS enabled on both tables" width="380">
+</p>
 
 ### Assignment 7
 
-![Manual Table Editor insert](./screenshots/assignment-7/01-manual-table-editor-insert.png)
-![Seed counts](./screenshots/assignment-7/02-seed-counts.png)
-![Join with category names](./screenshots/assignment-7/09-join-category-names.png)
-![Products per category](./screenshots/assignment-7/10-count-per-category.png)
-![Targeted image update](./screenshots/assignment-7/11-targeted-update.png)
-![Update verified](./screenshots/assignment-7/12-update-verified.png)
+<p>
+  <img src="./screenshots/assignment-7/01-manual-table-editor-insert.png" alt="Manual Table Editor insert" width="380">
+  <img src="./screenshots/assignment-7/02-seed-counts.png" alt="Seed counts" width="380">
+  <img src="./screenshots/assignment-7/09-join-category-names.png" alt="Join with category names" width="380">
+  <img src="./screenshots/assignment-7/10-count-per-category.png" alt="Products per category" width="380">
+  <img src="./screenshots/assignment-7/11-targeted-update.png" alt="Targeted image update" width="380">
+  <img src="./screenshots/assignment-7/12-update-verified.png" alt="Update verified" width="380">
+</p>
 
 All twelve query screenshots are in `screenshots/assignment-7/`.
 
 ### Assignment 8
 
-![Role privileges](./screenshots/assignment-8/04-role-privileges.png)
-![Products filtered by category ID](./screenshots/assignment-8/07-get-category-10-products.png)
-![Guest PATCH denied](./screenshots/assignment-8/09-guest-patch-denied.png)
-![Price unchanged and unavailable product hidden](./screenshots/assignment-8/10-price-unchanged-and-unavailable-hidden.png)
+<p>
+  <img src="./screenshots/assignment-8/04-role-privileges.png" alt="Role privileges" width="380">
+  <img src="./screenshots/assignment-8/07-get-category-10-products.png" alt="Products filtered by category ID" width="380">
+  <img src="./screenshots/assignment-8/09-guest-patch-denied.png" alt="Guest PATCH denied" width="380">
+  <img src="./screenshots/assignment-8/10-price-unchanged-and-unavailable-hidden.png" alt="Price unchanged and unavailable product hidden" width="380">
+</p>
 
 All ten A8 screenshots are in `screenshots/assignment-8/`.
 
 ### Assignment 9
 
-![Live categories from Supabase](./screenshots/assignment-9/01-live-categories.png)
-![Loading state](./screenshots/assignment-9/02-loading-state.png)
-![Missing configuration](./screenshots/assignment-9/03-missing-config-error.png)
-![Request error](./screenshots/assignment-9/04-request-error.png)
-![Empty state](./screenshots/assignment-9/05-empty-state.png)
-![Database rename reflected](./screenshots/assignment-9/06-db-rename-reflected.png)
+<p>
+  <img src="./screenshots/assignment-9/01-live-categories.png" alt="Live categories from Supabase" width="180">
+  <img src="./screenshots/assignment-9/02-loading-state.png" alt="Loading state" width="180">
+  <img src="./screenshots/assignment-9/03-missing-config-error.png" alt="Missing configuration" width="180">
+  <img src="./screenshots/assignment-9/04-request-error.png" alt="Request error" width="180">
+  <img src="./screenshots/assignment-9/05-empty-state.png" alt="Empty state" width="180">
+  <img src="./screenshots/assignment-9/06-db-rename-reflected.png" alt="Database rename reflected" width="180">
+</p>
 
 ### Assignment 10
 
-![Odd-count product grid](./screenshots/assignment-10/01-odd-count-grid.png)
-![Even-count product grid](./screenshots/assignment-10/02-even-count-grid.png)
-![Category not found](./screenshots/assignment-10/03-category-not-found.png)
-![Request error](./screenshots/assignment-10/04-request-error.png)
-![Explore loads live](./screenshots/assignment-10/05-explore-live.png)
-![Home search](./screenshots/assignment-10/06-home-search.png)
-![Database update and insert shown](./screenshots/assignment-10/07-db-update-and-insert.png)
-![Valid empty category](./screenshots/assignment-10/08-valid-empty-category.png)
+<p>
+  <img src="./screenshots/assignment-10/01-odd-count-grid.png" alt="Odd-count product grid" width="180">
+  <img src="./screenshots/assignment-10/02-even-count-grid.png" alt="Even-count product grid" width="180">
+  <img src="./screenshots/assignment-10/03-category-not-found.png" alt="Category not found" width="180">
+  <img src="./screenshots/assignment-10/04-request-error.png" alt="Request error" width="180">
+  <img src="./screenshots/assignment-10/05-explore-live.png" alt="Explore loads live" width="180">
+  <img src="./screenshots/assignment-10/06-home-search.png" alt="Home search" width="180">
+  <img src="./screenshots/assignment-10/07-db-update-and-insert.png" alt="Database update and insert shown" width="180">
+  <img src="./screenshots/assignment-10/08-valid-empty-category.png" alt="Valid empty category" width="180">
+</p>
 
 ## Run the app
 
