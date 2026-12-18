@@ -53,8 +53,7 @@ src/
     categories.ts
     products.ts
 screenshots/
-  home.png
-  category-products.png
+  assignment-1/ … assignment-5/
 ```
 
 ## TypeScript models
@@ -72,9 +71,32 @@ screenshots/
 
 ## Screenshots
 
-![CampusStore home with category browsing](./screenshots/home.png)
+### Assignment 1
 
-![Category detail with two-column product cards](./screenshots/category-products.png)
+![Home header and hero](./screenshots/assignment-1/01-home-header-and-hero.png)
+![Search and Shop by category](./screenshots/assignment-1/02-search-and-shop-by-category.png)
+
+### Assignment 2
+
+![Controlled search preview and clear](./screenshots/assignment-2/01-controlled-search-preview-and-clear.png)
+![Data-driven category grid](./screenshots/assignment-2/02-data-driven-category-grid.png)
+
+### Assignment 3
+
+![Dynamic category detail](./screenshots/assignment-3/01-dynamic-category-detail.png)
+![Invalid category not found](./screenshots/assignment-3/02-invalid-category-not-found.png)
+
+### Assignment 4
+
+![Snack Break filtered products](./screenshots/assignment-4/01-snack-break-filtered-products.png)
+![Bottle Bar filtered products](./screenshots/assignment-4/02-bottle-bar-filtered-products.png)
+
+### Assignment 5
+
+![FlatList two-column grid](./screenshots/assignment-5/01-flatlist-two-column-grid.png)
+![Valid empty category](./screenshots/assignment-5/02-valid-empty-category.png)
+![Invalid category ID](./screenshots/assignment-5/03-invalid-category-id.png)
+![Home search after refactor](./screenshots/assignment-5/04-home-search-regression.png)
 
 ## Run the app
 
