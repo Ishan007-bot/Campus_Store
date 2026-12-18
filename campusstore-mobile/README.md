@@ -93,6 +93,35 @@ A7 fills the database with the campus catalogue: **5 categories and 16 products*
 
 Results with the real IDs are recorded in [docs/evidence/a7-query-results.md](docs/evidence/a7-query-results.md).
 
+## Milestone 8 — Secure read-only Data API
+
+A8 makes the catalogue publicly readable but impossible to change from a client. The app still uses local arrays at this milestone.
+
+- **`database/permissions.sql`:**
+  - First revokes all privileges from `PUBLIC`, `anon` and `authenticated`.
+  - Then grants only `SELECT` on `category` and `products`.
+  - Keeps RLS on and adds two SELECT policies: every category is readable, and only products with `is_available = true` are readable.
+  - Has no write policies.
+- **`database/verify.sql`** checks RLS, the policies and each role's privileges.
+- **`database/postman/CampusStore.postman_collection.json`** has the five API requests. It reads the URL and key from `{{SUPABASE_URL}}` and `{{SUPABASE_PUBLISHABLE_KEY}}` environment variables and stores no key values.
+
+### Security model
+
+| Layer | Controls | CampusStore setting |
+|---|---|---|
+| Table exposure | whether the Data API can reach a table | `public.category`, `public.products` |
+| Grants | which operations a role may run | `anon`, `authenticated`: SELECT only |
+| RLS policies | which rows a permitted query sees | all categories; products where `is_available = true` |
+
+- **The publishable key is safe in the app.** It only identifies the project, and requests made with it run as `anon`, so grants and RLS decide what's allowed.
+- **The database password and secret/service-role key never belong in the client.** They bypass these rules.
+- **Access was proven through the API, not the SQL Editor.** The SQL Editor runs with elevated rights, so the tests used Postman with the guest key:
+  - GET requests returned the expected rows.
+  - A no-op price PATCH was denied with `401` (`42501 permission denied`) and the price didn't change.
+  - A product set to `is_available = false` disappeared from public reads until it was restored.
+
+Full results are in [docs/evidence/a8-api-results.md](docs/evidence/a8-api-results.md).
+
 ## Navigation flow
 
 1. Open **Home** or **Explore** from the tab bar.
@@ -108,9 +137,14 @@ database/
   constraint-tests.sql
   seed.sql
   queries.sql
+  permissions.sql
+  verify.sql
+  postman/
+    CampusStore.postman_collection.json
 docs/
   evidence/
     a7-query-results.md
+    a8-api-results.md
 src/
   app/
     +html.tsx
@@ -193,6 +227,15 @@ screenshots/
 ![Update verified](./screenshots/assignment-7/12-update-verified.png)
 
 All twelve query screenshots are in `screenshots/assignment-7/`.
+
+### Assignment 8
+
+![Role privileges](./screenshots/assignment-8/04-role-privileges.png)
+![Products filtered by category ID](./screenshots/assignment-8/07-get-category-10-products.png)
+![Guest PATCH denied](./screenshots/assignment-8/09-guest-patch-denied.png)
+![Price unchanged and unavailable product hidden](./screenshots/assignment-8/10-price-unchanged-and-unavailable-hidden.png)
+
+All ten A8 screenshots are in `screenshots/assignment-8/`.
 
 ## Run the app
 

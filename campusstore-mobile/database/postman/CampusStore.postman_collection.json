@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "CampusStore Data API (A8)",
+    "description": "Read-only checks against the CampusStore Supabase Data API. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in a Postman environment. Use the publishable key only, never the secret/service-role key. No key values are stored in this file.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "noauth" },
+  "item": [
+    {
+      "name": "1. GET all categories",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/category?select=id,name,image&order=id.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "category"],
+          "query": [
+            { "key": "select", "value": "id,name,image" },
+            { "key": "order", "value": "id.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. GET all products",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,category_id,quantity,price&order=id.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,category_id,quantity,price" },
+            { "key": "order", "value": "id.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. GET products in category 10 (Snack Break)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,category_id,price&category_id=eq.10",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,category_id,price" },
+            { "key": "category_id", "value": "eq.10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. GET products below 100, sorted by price",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" }],
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?select=id,name,price&price=lt.100&order=price.asc",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [
+            { "key": "select", "value": "id,name,price" },
+            { "key": "price", "value": "lt.100" },
+            { "key": "order", "value": "price.asc" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. PATCH price as guest (must be denied)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "apikey", "value": "{{SUPABASE_PUBLISHABLE_KEY}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Prefer", "value": "return=representation" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"price\": 599 }" },
+        "url": {
+          "raw": "{{SUPABASE_URL}}/rest/v1/products?id=eq.15",
+          "host": ["{{SUPABASE_URL}}"],
+          "path": ["rest", "v1", "products"],
+          "query": [{ "key": "id", "value": "eq.15" }]
+        },
+        "description": "No-op write: sets Pocket Desk Lamp (id 15) to its current price, 599. The anon role has no UPDATE privilege, so this must return 401/403 with 'permission denied for table products'."
+      }
+    }
+  ]
+}
