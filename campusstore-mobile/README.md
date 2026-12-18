@@ -26,6 +26,51 @@ A4 adds ten typed campus products across the five categories. Category detail sc
 
 A5 renders each category’s filtered products with a two-column `FlatList`, stable product keys, a category/product-count header, and a valid-category empty state. Invalid category IDs retain their separate “Category not found” screen. Product ADD buttons remain placeholder alerts only.
 
+## Milestone 6 — CampusStore database
+
+A6 adds a Supabase (PostgreSQL) schema for the catalogue. The app still uses its local arrays at this milestone.
+
+- `database/schema.sql` creates `public.category` and `public.products` and enables RLS on both. Run it once on a fresh project.
+- `database/constraint-tests.sql` contains controlled tests showing that missing fields, duplicate names, negative prices, unknown categories and deleting a category with products are all rejected.
+
+```mermaid
+erDiagram
+    CATEGORY ||--o{ PRODUCTS : contains
+    CATEGORY {
+        bigint id PK
+        text name
+        text image
+        timestamptz created_at
+    }
+    PRODUCTS {
+        bigint id PK
+        bigint category_id FK
+        text name
+        text quantity
+        numeric price
+        text image
+        integer stock
+        boolean is_available
+        timestamptz created_at
+    }
+```
+
+**Relationship:** one category has many products, and each product belongs to exactly one category through `products.category_id → category.id`.
+
+- The foreign key rejects a product whose category doesn't exist.
+- `ON DELETE RESTRICT` blocks deleting a category that still has products, so no product is ever orphaned.
+- `ON UPDATE CASCADE` keeps references correct if a category ID changes.
+
+**Column choices:**
+
+- IDs are generated identity numbers (`bigint`).
+- `price` is `numeric(10,2)` with `CHECK (price >= 0)`, so it can be sorted and compared. The ₹ symbol is added only in the UI.
+- `quantity` is text because it describes a pack size (`750 ml`, `A5 · 160 pages`), not stock.
+- `stock` defaults to 0 and can't be negative. `is_available` defaults to true.
+- `UNIQUE (category_id, name)` stops the same product from being seeded twice.
+
+**Security:** RLS is enabled on both tables with no policies, so client roles can't read or write anything yet. Read-only access is added in A8. No passwords or keys are stored in this repository.
+
 ## Navigation flow
 
 1. Open **Home** or **Explore** from the tab bar.
@@ -36,6 +81,9 @@ A5 renders each category’s filtered products with a two-column `FlatList`, sta
 ## Project structure
 
 ```text
+database/
+  schema.sql
+  constraint-tests.sql
 src/
   app/
     +html.tsx
@@ -97,6 +145,16 @@ screenshots/
 ![Valid empty category](./screenshots/assignment-5/02-valid-empty-category.png)
 ![Invalid category ID](./screenshots/assignment-5/03-invalid-category-id.png)
 ![Home search after refactor](./screenshots/assignment-5/04-home-search-regression.png)
+
+### Assignment 6
+
+![Products table definition](./screenshots/assignment-6/01-products-table-definition.png)
+![Negative price rejected](./screenshots/assignment-6/02-negative-price-rejected.png)
+![Unknown category rejected](./screenshots/assignment-6/03-unknown-category-rejected.png)
+![Deleting a referenced category blocked](./screenshots/assignment-6/04-delete-referenced-category-blocked.png)
+![Missing image rejected](./screenshots/assignment-6/05-missing-image-rejected.png)
+![Duplicate category name rejected](./screenshots/assignment-6/06-duplicate-name-rejected.png)
+![RLS enabled on both tables](./screenshots/assignment-6/07-rls-enabled.png)
 
 ## Run the app
 
