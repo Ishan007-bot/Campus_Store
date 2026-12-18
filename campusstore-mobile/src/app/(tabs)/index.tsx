@@ -9,12 +9,13 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { supabase } from '../../../utils/supabase';
 import CategoryCard from '../../components/CategoryCard';
-import { categories } from '../../data/categories';
 import { products } from '../../data/products';
+import type { Category } from '../../types/category';
 
 type SearchResult = {
   id: string;
@@ -38,6 +39,51 @@ const colors = {
 export default function HomeScreen() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoryList, setCategoryList] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    // Ignore a response that arrives after the screen has unmounted.
+    let active = true;
+
+    async function loadCategories() {
+      if (!supabase) {
+        setError(
+          'Supabase is not configured. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY to .env, then restart Expo.',
+        );
+        setLoading(false);
+        return;
+      }
+
+      const { data, error: requestError } = await supabase
+        .from('category')
+        .select('id,name,image')
+        .order('name');
+
+      if (!active) return;
+
+      if (requestError) {
+        setError(requestError.message);
+      } else {
+        // Database IDs are numbers; routes use strings.
+        setCategoryList(
+          (data ?? []).map((row) => ({
+            id: String(row.id),
+            name: row.name,
+            image: row.image,
+          })),
+        );
+      }
+      setLoading(false);
+    }
+
+    void loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const normalizedSearchQuery = searchQuery.trim().toLowerCase();
   const searchTerms =
     normalizedSearchQuery.length === 0
@@ -48,7 +94,7 @@ export default function HomeScreen() {
         : [normalizedSearchQuery];
   const matchesSearch = (value: string) =>
     searchTerms.some((term) => value.toLowerCase().includes(term));
-  const categoryResults: SearchResult[] = categories
+  const categoryResults: SearchResult[] = categoryList
     .filter((category) => matchesSearch(category.name))
     .map((category) => ({
       id: `category-${category.id}`,
@@ -58,7 +104,7 @@ export default function HomeScreen() {
       type: 'Category',
     }));
   const productResults: SearchResult[] = products.flatMap((product) => {
-    const category = categories.find(
+    const category = categoryList.find(
       (item) => item.id === product.categoryId,
     );
     if (
@@ -235,15 +281,41 @@ export default function HomeScreen() {
               From lecture essentials to late-night study fuel, find your
               campus-day favourites all in one place.
             </Text>
-            <View style={styles.categoriesGrid}>
-              {categories.map((category) => (
-                <CategoryCard
-                  category={category}
-                  key={category.id}
-                  onPress={() => openCategory(category.id)}
-                />
-              ))}
-            </View>
+            {loading ? (
+              <View style={styles.statusCard}>
+                <Text style={styles.statusTitle}>Loading campus shelves…</Text>
+                <Text style={styles.statusText}>
+                  Fetching the latest categories.
+                </Text>
+              </View>
+            ) : error ? (
+              <View
+                accessibilityRole="alert"
+                style={[styles.statusCard, styles.statusCardError]}
+              >
+                <Text style={styles.statusTitle}>
+                  Couldn’t load categories
+                </Text>
+                <Text style={styles.statusText}>{error}</Text>
+              </View>
+            ) : categoryList.length === 0 ? (
+              <View style={styles.statusCard}>
+                <Text style={styles.statusTitle}>No categories yet</Text>
+                <Text style={styles.statusText}>
+                  The campus catalogue is empty right now. Check back soon.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.categoriesGrid}>
+                {categoryList.map((category) => (
+                  <CategoryCard
+                    category={category}
+                    key={category.id}
+                    onPress={() => openCategory(category.id)}
+                  />
+                ))}
+              </View>
+            )}
             <View style={styles.sectionFooter}>
               <Text style={styles.sectionFooterText}>MADE FOR CAMPUS LIFE</Text>
               <View style={styles.sectionFooterMark} />
@@ -579,6 +651,30 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     marginTop: 18,
+  },
+  statusCard: {
+    marginTop: 18,
+    paddingVertical: 22,
+    paddingHorizontal: 18,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 18,
+    backgroundColor: colors.white,
+  },
+  statusCardError: {
+    borderColor: '#E8B4A6',
+    backgroundColor: '#FFF6F2',
+  },
+  statusTitle: {
+    color: colors.ink,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  statusText: {
+    color: colors.muted,
+    fontSize: 13,
+    lineHeight: 19,
+    marginTop: 5,
   },
   sectionFooter: {
     flexDirection: 'row',

@@ -10,7 +10,7 @@ export type Product = {
 export const products: Product[] = [
   {
     id: 'grid-day-notebook',
-    categoryId: 'lecture-kit',
+    categoryId: '9',
     name: 'Grid Day Notebook',
     price: 149,
     quantity: 'A5 · 160 pages',
@@ -19,7 +19,7 @@ export const products: Product[] = [
   },
   {
     id: 'color-tab-set',
-    categoryId: 'lecture-kit',
+    categoryId: '9',
     name: 'Color Tab Set',
     price: 79,
     quantity: '5 colors · 100 tabs',
@@ -28,7 +28,7 @@ export const products: Product[] = [
   },
   {
     id: 'trail-mix-cup',
-    categoryId: 'snack-break',
+    categoryId: '10',
     name: 'Trail Mix Cup',
     price: 69,
     quantity: '40 g · resealable cup',
@@ -37,7 +37,7 @@ export const products: Product[] = [
   },
   {
     id: 'late-lab-cookies',
-    categoryId: 'snack-break',
+    categoryId: '10',
     name: 'Late Lab Cookies',
     price: 89,
     quantity: '4 cookies · 120 g',
@@ -46,7 +46,7 @@ export const products: Product[] = [
   },
   {
     id: 'pocket-desk-lamp',
-    categoryId: 'study-setup',
+    categoryId: '11',
     name: 'Pocket Desk Lamp',
     price: 599,
     quantity: 'USB rechargeable',
@@ -55,7 +55,7 @@ export const products: Product[] = [
   },
   {
     id: 'focus-timer',
-    categoryId: 'study-setup',
+    categoryId: '11',
     name: 'Focus Timer',
     price: 349,
     quantity: '60-minute dial',
@@ -64,7 +64,7 @@ export const products: Product[] = [
   },
   {
     id: 'daily-steel-bottle',
-    categoryId: 'bottle-bar',
+    categoryId: '12',
     name: 'Daily Steel Bottle',
     price: 399,
     quantity: '750 ml · stainless steel',
@@ -73,7 +73,7 @@ export const products: Product[] = [
   },
   {
     id: 'hydration-tumbler',
-    categoryId: 'bottle-bar',
+    categoryId: '12',
     name: 'Hydration Tumbler',
     price: 299,
     quantity: '600 ml · insulated',
@@ -82,7 +82,7 @@ export const products: Product[] = [
   },
   {
     id: 'soft-study-cushion',
-    categoryId: 'room-reset',
+    categoryId: '8',
     name: 'Soft Study Cushion',
     price: 449,
     quantity: '40 × 40 cm',
@@ -91,7 +91,7 @@ export const products: Product[] = [
   },
   {
     id: 'warm-desk-light',
-    categoryId: 'room-reset',
+    categoryId: '8',
     name: 'Warm Desk Light',
     price: 699,
     quantity: 'USB · 3 brightness modes',

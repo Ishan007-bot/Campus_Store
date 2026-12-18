@@ -122,6 +122,33 @@ A8 makes the catalogue publicly readable but impossible to change from a client.
 
 Full results are in [docs/evidence/a8-api-results.md](docs/evidence/a8-api-results.md).
 
+## Milestone 9 — Live categories on Home
+
+A9 connects the app to Supabase and loads the Home category grid from the database.
+
+- **`utils/supabase.ts`** creates the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`. If either is missing it exports `null`, and Home shows a configuration error instead of crashing.
+- **Home** (`src/app/(tabs)/index.tsx`) fetches `id, name, image` from `category`, ordered by name, once in `useEffect`. It shows a loading, error or empty state, otherwise the `CategoryCard` grid. Database IDs are numbers, so they're converted with `String(row.id)` before navigation.
+- **`src/types/category.ts`** holds the `Category` type, shared by Home and `CategoryCard`.
+- **Known limitation until A10:** the category screen and Explore still read the local arrays. Their IDs were changed to the real database IDs (8–12) so every live Home card still opens the right category.
+
+### Setup
+
+1. Copy `.env.example` to `.env` (it's git-ignored).
+2. Fill in your Project URL and **publishable** key (`sb_publishable_…`). Never use the secret or service-role key.
+3. Restart Expo with `npx expo start -c` so the variables load.
+
+### A9 tests
+
+| Test | Result |
+|---|---|
+| `.env` present | 5 categories load from Supabase (01) |
+| Request in progress | “Loading campus shelves…” (02) |
+| `.env` missing | configuration error, no crash (03) |
+| Wrong project URL | “Couldn’t load categories” with the request error (04) |
+| Temporary filter matching no rows | “No categories yet” (05); filter removed afterwards |
+| Tap each live card | opens `/category/8` … `/category/12` with the right title |
+| Rename “Bottle Bar” to “Bottle Bar & Mugs” in Supabase, reopen Home | new name shows with no code change (06); renamed back afterwards |
+
 ## Navigation flow
 
 1. Open **Home** or **Explore** from the tab bar.
@@ -161,8 +188,13 @@ src/
   data/
     categories.ts
     products.ts
+  types/
+    category.ts
+utils/
+  supabase.ts
+.env.example
 screenshots/
-  assignment-1/ … assignment-5/
+  assignment-1/ … assignment-9/
 ```
 
 ## TypeScript models
@@ -237,10 +269,20 @@ All twelve query screenshots are in `screenshots/assignment-7/`.
 
 All ten A8 screenshots are in `screenshots/assignment-8/`.
 
+### Assignment 9
+
+![Live categories from Supabase](./screenshots/assignment-9/01-live-categories.png)
+![Loading state](./screenshots/assignment-9/02-loading-state.png)
+![Missing configuration](./screenshots/assignment-9/03-missing-config-error.png)
+![Request error](./screenshots/assignment-9/04-request-error.png)
+![Empty state](./screenshots/assignment-9/05-empty-state.png)
+![Database rename reflected](./screenshots/assignment-9/06-db-rename-reflected.png)
+
 ## Run the app
 
 ```bash
 npm install
+cp .env.example .env   # then add your Supabase URL and publishable key
 npx expo start
 ```
 
