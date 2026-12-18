@@ -129,7 +129,7 @@ A9 connects the app to Supabase and loads the Home category grid from the databa
 - **`utils/supabase.ts`** creates the client from `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY`. If either is missing it exports `null`, and Home shows a configuration error instead of crashing.
 - **Home** (`src/app/(tabs)/index.tsx`) fetches `id, name, image` from `category`, ordered by name, once in `useEffect`. It shows a loading, error or empty state, otherwise the `CategoryCard` grid. Database IDs are numbers, so they're converted with `String(row.id)` before navigation.
 - **`src/types/category.ts`** holds the `Category` type, shared by Home and `CategoryCard`.
-- **Known limitation until A10:** the category screen and Explore still read the local arrays. Their IDs were changed to the real database IDs (8–12) so every live Home card still opens the right category.
+- At A9 the category screen and Explore still read the local arrays (with IDs aligned to 8–12). A10 removed them.
 
 ### Setup
 
@@ -148,6 +148,32 @@ A9 connects the app to Supabase and loads the Home category grid from the databa
 | Temporary filter matching no rows | “No categories yet” (05); filter removed afterwards |
 | Tap each live card | opens `/category/8` … `/category/12` with the right title |
 | Rename “Bottle Bar” to “Bottle Bar & Mugs” in Supabase, reopen Home | new name shows with no code change (06); renamed back afterwards |
+
+## Milestone 10 — Live product catalogue
+
+A10 removes the local arrays (`src/data/` is deleted). Every screen now reads from Supabase.
+
+- **Architecture:** React Native → `supabase-js` (publishable key) → Supabase Data API → PostgreSQL, where grants allow SELECT only and RLS hides unavailable products.
+- **Category screen** (`src/app/category/[id].tsx`):
+  - Rejects non-numeric IDs as “Category not found” before any request.
+  - Otherwise uses `Promise.all` to fetch the category with `.eq('id', id).maybeSingle()` and its products with `.eq('category_id', id).order('name')`.
+  - The `useEffect` depends on `[id]`, clears the old data first, and ignores a response that arrives after the ID changes.
+  - Rows are normalized with `String(id)`, `String(category_id)` and `Number(price)`.
+  - Four distinct views: loading, request error, Category not found, and a valid category with no products (`ListEmptyComponent`).
+- **Grid:** two-column `FlatList` with `keyExtractor={item => item.key}`. Each cell is a `flex: 1` wrapper and `ProductCard` fills it. An odd count adds one layout-only empty cell, so the last card stays half width; the header still shows the real count.
+- **Explore** fetches categories the same way as Home, with the same states.
+- **Home search** keeps the “Searching for:” preview, Clear and category-name suggestions from the fetched list. Product suggestions were removed with the local product array.
+- **`src/types/product.ts`** holds `Product`. ADD still only shows a “Cart is coming soon” alert: no cart, counters or storage.
+
+### Full setup from scratch
+
+1. Create a Supabase project. In the SQL Editor run `database/schema.sql`, `seed.sql`, `permissions.sql`, then `verify.sql`.
+2. Copy `.env.example` to `.env` and add the Project URL and publishable key.
+3. `npm install`, then `npx expo start -c`.
+
+### A10 tests
+
+Every category showed only its own products, invalid IDs showed “Category not found”, Back left no stale data, and database edits appeared after reopening a category. Full results: [docs/evidence/a10-tests.md](docs/evidence/a10-tests.md).
 
 ## Navigation flow
 
@@ -172,6 +198,7 @@ docs/
   evidence/
     a7-query-results.md
     a8-api-results.md
+    a10-tests.md
 src/
   app/
     +html.tsx
@@ -185,29 +212,29 @@ src/
   components/
     CategoryCard.tsx
     ProductCard.tsx
-  data/
-    categories.ts
-    products.ts
   types/
     category.ts
+    product.ts
 utils/
   supabase.ts
 .env.example
 screenshots/
-  assignment-1/ … assignment-9/
+  assignment-1/ … assignment-10/
 ```
 
 ## TypeScript models
 
-- `Category`: `id: string`, `name: string`, `image: string`
-- `Product`: `id: string`, `categoryId: string`, `name: string`, `price: number`, `quantity: string`, `image: string`
+- `Category` (`src/types/category.ts`): `id: string`, `name: string`, `image: string`
+- `Product` (`src/types/product.ts`): `id: string`, `name: string`, `image: string`, `category_id: string`, `quantity: string`, `price: number`
+
+Database IDs are numbers and `price` is `numeric`; screens convert them to these types when the data arrives.
 
 ## Verification scenarios
 
-- Enter a category or product query, verify matching suggestions, select one to open its category, and verify unmatched queries show feedback. Check the trimmed “Searching for” preview and conditional clear button, then clear the query.
-- Open each category from Home and Explore; verify its title and products match its ID, then go back. Verify `/category/999` shows “Category not found.”
+- Enter a category name, verify the matching suggestion opens its category, and verify unmatched queries show feedback. Check the trimmed “Searching for” preview and conditional clear button, then clear the query.
+- Open each category from Home and Explore; verify its title and products match its ID, then go back. Verify `/category/999999` and `/category/abc` show “Category not found.”
 - Verify the catalog has at least eight products, two per category, with no unknown category IDs. Check that the product grid shows two cards per row and that ADD displays the selected product’s name with “Cart is coming soon.”
-- Temporarily use an empty product list for a valid category and verify “No products here yet” appears instead of the invalid-category message; restore the category filter afterward.
+- Temporarily add a category with no products in Supabase and verify “No products here yet” appears instead of the invalid-category message; delete it afterward.
 - Run `npx tsc --noEmit` and `npx expo export --platform web`.
 
 ## Screenshots
@@ -277,6 +304,17 @@ All ten A8 screenshots are in `screenshots/assignment-8/`.
 ![Request error](./screenshots/assignment-9/04-request-error.png)
 ![Empty state](./screenshots/assignment-9/05-empty-state.png)
 ![Database rename reflected](./screenshots/assignment-9/06-db-rename-reflected.png)
+
+### Assignment 10
+
+![Odd-count product grid](./screenshots/assignment-10/01-odd-count-grid.png)
+![Even-count product grid](./screenshots/assignment-10/02-even-count-grid.png)
+![Category not found](./screenshots/assignment-10/03-category-not-found.png)
+![Request error](./screenshots/assignment-10/04-request-error.png)
+![Explore loads live](./screenshots/assignment-10/05-explore-live.png)
+![Home search](./screenshots/assignment-10/06-home-search.png)
+![Database update and insert shown](./screenshots/assignment-10/07-db-update-and-insert.png)
+![Valid empty category](./screenshots/assignment-10/08-valid-empty-category.png)
 
 ## Run the app
 

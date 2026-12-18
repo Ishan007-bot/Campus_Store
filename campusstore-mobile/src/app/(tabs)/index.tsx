@@ -14,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { supabase } from '../../../utils/supabase';
 import CategoryCard from '../../components/CategoryCard';
-import { products } from '../../data/products';
 import type { Category } from '../../types/category';
 
 type SearchResult = {
@@ -103,32 +102,7 @@ export default function HomeScreen() {
       categoryName: category.name,
       type: 'Category',
     }));
-  const productResults: SearchResult[] = products.flatMap((product) => {
-    const category = categoryList.find(
-      (item) => item.id === product.categoryId,
-    );
-    if (
-      !category ||
-      !(
-        matchesSearch(product.name) ||
-        matchesSearch(product.quantity) ||
-        matchesSearch(category.name)
-      )
-    ) {
-      return [];
-    }
-
-    return [
-      {
-        id: `product-${product.id}`,
-        name: product.name,
-        categoryId: product.categoryId,
-        categoryName: category.name,
-        type: 'Product' as const,
-      },
-    ];
-  });
-  const searchResults = [...categoryResults, ...productResults].slice(0, 6);
+  const searchResults = categoryResults.slice(0, 6);
 
   const openCategory = (categoryId: string) => {
     Keyboard.dismiss();
@@ -196,7 +170,7 @@ export default function HomeScreen() {
               </Text>
               <TextInput
                 accessibilityLabel="Search campus essentials"
-                accessibilityHint="Enter a category or product to see matching options"
+                accessibilityHint="Enter a category name to see matching options"
                 onChangeText={setSearchQuery}
                 placeholder="Search notebooks, snacks..."
                 placeholderTextColor="#879189"

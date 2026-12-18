@@ -1,32 +1,133 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { supabase } from '../../../utils/supabase';
 import ProductCard from '../../components/ProductCard';
-import { categories } from '../../data/categories';
-import { products, type Product } from '../../data/products';
+import type { Category } from '../../types/category';
+import type { Product } from '../../types/product';
+
+// One grid cell. product is null only for the layout-only filler cell
+// that keeps the last card half-width when the count is odd.
+type GridItem = { key: string; product: Product | null };
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const category = categories.find((item) => item.id === id);
-  const categoryProducts = products.filter(
-    (product) => product.categoryId === id,
-  );
+  const [category, setCategory] = useState<Category | null>(null);
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    // Ignore a response for an old id after the screen changes or unmounts.
+    let active = true;
+
+    // Clear the previous category's data before loading the new one.
+    setCategory(null);
+    setCategoryProducts([]);
+    setError('');
+    setLoading(true);
+
+    async function loadCategory() {
+      // Database IDs are whole numbers, so anything else can't exist.
+      if (!/^\d+$/.test(id ?? '')) {
+        setLoading(false);
+        return;
+      }
+      if (!supabase) {
+        setError(
+          'Supabase is not configured. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY to .env, then restart Expo.',
+        );
+        setLoading(false);
+        return;
+      }
+
+      const [categoryResult, productsResult] = await Promise.all([
+        supabase
+          .from('category')
+          .select('id,name,image')
+          .eq('id', id)
+          .maybeSingle(),
+        supabase
+          .from('products')
+          .select('id,name,image,category_id,quantity,price')
+          .eq('category_id', id)
+          .order('name'),
+      ]);
+
+      if (!active) return;
+
+      if (categoryResult.error) {
+        setError(categoryResult.error.message);
+      } else if (productsResult.error) {
+        setError(productsResult.error.message);
+      } else {
+        const row = categoryResult.data;
+        setCategory(
+          row ? { id: String(row.id), name: row.name, image: row.image } : null,
+        );
+        setCategoryProducts(
+          (productsResult.data ?? []).map((item) => ({
+            id: String(item.id),
+            name: item.name,
+            image: item.image,
+            category_id: String(item.category_id),
+            quantity: item.quantity,
+            price: Number(item.price),
+          })),
+        );
+      }
+      setLoading(false);
+    }
+
+    void loadCategory();
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   const handleAdd = (product: Product) => {
     Alert.alert(product.name, 'Cart is coming soon.');
   };
 
+  const gridItems: GridItem[] = categoryProducts.map((product) => ({
+    key: product.id,
+    product,
+  }));
+  if (gridItems.length % 2 === 1) {
+    gridItems.push({ key: 'empty-column', product: null });
+  }
+
+  let title = 'Category';
+  if (loading) title = 'Loading…';
+  else if (category) title = category.name;
+
   return (
     <>
-      <Stack.Screen options={{ title: category?.name ?? 'Category' }} />
+      <Stack.Screen options={{ title }} />
       <SafeAreaView edges={['bottom']} style={styles.safeArea}>
-        {category ? (
+        {loading ? (
+          <View style={styles.notFound}>
+            <Text style={styles.notFoundTitle}>Loading campus shelf…</Text>
+            <Text style={styles.notFoundDescription}>
+              Fetching this category’s products.
+            </Text>
+          </View>
+        ) : error ? (
+          <View accessibilityRole="alert" style={styles.notFound}>
+            <View style={[styles.notFoundMark, styles.errorMark]}>
+              <Text style={styles.notFoundMarkText}>!</Text>
+            </View>
+            <Text style={styles.notFoundTitle}>Couldn’t load this shelf</Text>
+            <Text style={styles.notFoundDescription}>{error}</Text>
+          </View>
+        ) : category ? (
           <FlatList
             columnWrapperStyle={styles.productRow}
             contentContainerStyle={styles.productListContent}
-            data={categoryProducts}
-            keyExtractor={(item) => item.id}
+            data={gridItems}
+            keyExtractor={(item) => item.key}
             ListEmptyComponent={EmptyProducts}
             ListHeaderComponent={
               <View style={styles.listHeader}>
@@ -47,7 +148,8 @@ export default function CategoryScreen() {
                   </View>
                   <View style={styles.productCount}>
                     <Text style={styles.productCountText}>
-                      {categoryProducts.length} ITEMS
+                      {categoryProducts.length}{' '}
+                      {categoryProducts.length === 1 ? 'ITEM' : 'ITEMS'}
                     </Text>
                   </View>
                 </View>
@@ -55,7 +157,11 @@ export default function CategoryScreen() {
             }
             numColumns={2}
             renderItem={({ item }) => (
-              <ProductCard onAdd={handleAdd} product={item} />
+              <View style={styles.gridCell}>
+                {item.product ? (
+                  <ProductCard onAdd={handleAdd} product={item.product} />
+                ) : null}
+              </View>
             )}
             showsVerticalScrollIndicator={false}
             style={styles.productList}
@@ -99,7 +205,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   productRow: {
-    justifyContent: 'space-between',
+    gap: 13,
+  },
+  gridCell: {
+    flex: 1,
+    minWidth: 0,
   },
   emptyState: {
     alignItems: 'center',
@@ -223,6 +333,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 29,
     backgroundColor: '#D5F36A',
+  },
+  errorMark: {
+    backgroundColor: '#F6D3C7',
   },
   notFoundMarkText: {
     color: '#174B39',
