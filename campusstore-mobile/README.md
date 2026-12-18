@@ -71,6 +71,28 @@ erDiagram
 
 **Security:** RLS is enabled on both tables with no policies, so client roles can't read or write anything yet. Read-only access is added in A8. No passwords or keys are stored in this repository.
 
+## Milestone 7 — Seeded campus catalogue and SQL queries
+
+A7 fills the database with the campus catalogue: **5 categories and 16 products**. The app still uses local arrays at this milestone.
+
+- **Manual insert:** `Room Reset` was added by hand in Table Editor.
+- **`database/seed.sql`** inserts the rest:
+  - Categories use `ON CONFLICT (name) DO NOTHING`, so the hand-made row isn't duplicated and the script is safe to re-run.
+  - Products look up their category by name with a JOIN, so generated IDs are never assumed. `ON CONFLICT (category_id, name)` prevents duplicate products.
+- **Product counts:** Lecture Kit 4, Snack Break 3, Study Setup 3, Bottle Bar 3, Room Reset 3. The categories with 3 products are used later to test the odd-count grid.
+- **Images:** every product image is an HTTPS photo that was checked to load. No placeholders were needed.
+- **`database/queries.sql`** answers the required questions:
+  - all categories and products
+  - products in one category
+  - case-insensitive `ILIKE` search
+  - prices below ₹100
+  - sorting by price
+  - a JOIN to category names
+  - product counts per category, using `LEFT JOIN` so empty categories still appear
+  - a targeted image update, followed by a SELECT to verify it
+
+Results with the real IDs are recorded in [docs/evidence/a7-query-results.md](docs/evidence/a7-query-results.md).
+
 ## Navigation flow
 
 1. Open **Home** or **Explore** from the tab bar.
@@ -84,6 +106,11 @@ erDiagram
 database/
   schema.sql
   constraint-tests.sql
+  seed.sql
+  queries.sql
+docs/
+  evidence/
+    a7-query-results.md
 src/
   app/
     +html.tsx
@@ -155,6 +182,17 @@ screenshots/
 ![Missing image rejected](./screenshots/assignment-6/05-missing-image-rejected.png)
 ![Duplicate category name rejected](./screenshots/assignment-6/06-duplicate-name-rejected.png)
 ![RLS enabled on both tables](./screenshots/assignment-6/07-rls-enabled.png)
+
+### Assignment 7
+
+![Manual Table Editor insert](./screenshots/assignment-7/01-manual-table-editor-insert.png)
+![Seed counts](./screenshots/assignment-7/02-seed-counts.png)
+![Join with category names](./screenshots/assignment-7/09-join-category-names.png)
+![Products per category](./screenshots/assignment-7/10-count-per-category.png)
+![Targeted image update](./screenshots/assignment-7/11-targeted-update.png)
+![Update verified](./screenshots/assignment-7/12-update-verified.png)
+
+All twelve query screenshots are in `screenshots/assignment-7/`.
 
 ## Run the app
 
